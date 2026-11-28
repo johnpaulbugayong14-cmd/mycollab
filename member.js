@@ -5239,22 +5239,22 @@ window.deleteAnnouncementComment = async function(announcementId, commentIndex) 
 function renderAnnouncementComments(announcementId, comments) {
   const safeComments = Array.isArray(comments) ? comments : [];
   if (safeComments.length === 0) {
-    return `<p style="color: #9ca3af; margin: 0 0 0.75rem 0;">No comments yet. Be the first to respond.</p>`;
+    return `<p class="announcement-empty-comment">No comments yet. Be the first to respond.</p>`;
   }
 
   return safeComments.map((comment, index) => `
-    <div style="margin-bottom: 0.75rem; padding: 0.75rem; border: 1px solid #4b5563; border-radius: 0.375rem; background: #111827;">
-      <div style="display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.5rem; align-items: center;">
-        <div style="display: flex; align-items: center; gap: 0.6rem; min-width: 0;">
+    <div class="announcement-comment">
+      <div class="announcement-comment-header">
+        <div class="announcement-comment-author-info">
           ${renderUserAvatarMarkup(comment.email || comment.author || 'Member', 26)}
           <div>
-            <span style="font-weight: 600; color: #f3f4f6;">${comment.author || comment.email || 'Member'}</span>
-            <div style="font-size: 0.8rem; color: #9ca3af;">${formatAnnouncementDate(comment.createdAt)}</div>
+            <span class="announcement-comment-author">${comment.author || comment.email || 'Member'}</span>
+            <div class="announcement-comment-date">${formatAnnouncementDate(comment.createdAt)}</div>
           </div>
         </div>
         ${comment.email === userEmail ? `<button onclick="deleteAnnouncementComment('${announcementId}', ${index})" style="background: #ef4444 !important; color: white !important; border: none !important; padding: 0.15rem 0.35rem !important; border-radius: 0.25rem !important; cursor: pointer !important; font-size: 0.65rem !important; line-height: 1 !important; width: auto !important; min-width: 0 !important; margin-top: 0 !important; box-shadow: none !important;">Delete</button>` : ''}
       </div>
-      <p class="comment-content" style="margin: 0; color: #d1d5db; white-space: pre-wrap;">${comment.content}</p>
+      <p class="comment-content">${comment.content}</p>
     </div>
   `).join('');
 }
@@ -5290,18 +5290,18 @@ function loadAnnouncements() {
       announcementCount++;
 
       announcementsContainer.innerHTML += `
-        <div class="announcement-item" style="margin-bottom: 1rem; padding: 1rem; border: 1px solid #374151; border-radius: 0.5rem; background: #1f2937;">
-          <h4 style="margin: 0 0 0.5rem 0; color: #f3f4f6;">${announcement.title}</h4>
-          <p style="color: #9ca3af; margin: 0 0 0.5rem 0; font-size: 0.875rem;">Posted on ${announcementDate}</p>
-          <p style="color: #60a5fa; margin: 0 0 0.5rem 0; font-size: 0.85rem;">${assignedToText}</p>
-          <p style="color: #d1d5db; margin: 0 0 1rem 0; white-space: pre-wrap;">${announcement.content}</p>
-          <div style="margin-top: 1rem;">
-            <h5 style="margin: 0 0 0.75rem 0; color: #f3f4f6;">Comments</h5>
+        <div class="announcement-item">
+          <h4 class="announcement-title">${announcement.title}</h4>
+          <p class="announcement-meta">Posted on ${announcementDate}</p>
+          <p class="announcement-target">${assignedToText}</p>
+          <p class="announcement-content">${announcement.content}</p>
+          <div class="announcement-comments">
+            <h5 class="announcement-comments-title">Comments</h5>
             ${commentHtml}
             ${commentsEnabled ? `
-              <textarea id="commentInput-${doc.id}" rows="3" placeholder="Write a comment..." style="width: 100%; padding: 0.75rem; border-radius: 0.375rem; border: 1px solid #4b5563; background: #111827; color: #f3f4f6; margin-bottom: 0.75rem;"></textarea>
-              <button onclick="addAnnouncementComment('${doc.id}')" style="background: #3b82f6; color: white; border: none; padding: 0.75rem 1rem; border-radius: 0.375rem; cursor: pointer;">Post Comment</button>
-            ` : `<p style="color: #f59e0b; margin-top: 0.5rem;">Comments are disabled for this announcement.</p>`}
+              <textarea id="commentInput-${doc.id}" class="announcement-comment-input" rows="3" placeholder="Write a comment..."></textarea>
+              <button class="announcement-comment-submit" onclick="addAnnouncementComment('${doc.id}')">Post Comment</button>
+            ` : `<p class="announcement-comments-disabled">Comments are disabled for this announcement.</p>`}
           </div>
         </div>
       `;
@@ -5309,19 +5309,19 @@ function loadAnnouncements() {
 
     if (archivedAnnouncements.length > 0) {
       announcementsContainer.innerHTML += `
-        <div style="margin-top: 2rem;">
-          <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem;">
-            <h3 style="color: #e2e8f0; margin: 0;">Archived Announcements</h3>
-            <button onclick="toggleArchivedAnnouncements()" style="padding: 0.4rem 0.75rem; background: #334155; color: #e2e8f0; border: 1px solid #475569; border-radius: 0.5rem; cursor: pointer; font-size: 0.85rem; font-weight: 600;">
+        <div class="archived-announcements">
+          <div class="archived-announcements-header">
+            <h3 class="archived-announcements-title">Archived Announcements</h3>
+            <button class="archived-announcements-toggle" onclick="toggleArchivedAnnouncements()">
               ${archivedAnnouncementsCollapsed ? 'Show' : 'Hide'} (${archivedAnnouncements.length})
             </button>
           </div>
           <div id="archivedAnnouncementsContent" style="display: ${archivedAnnouncementsCollapsed ? 'none' : 'block'};">
             ${archivedAnnouncements.map(announcement => `
-              <div class="announcement-item" style="margin-bottom: 0.75rem; padding: 0.85rem 1rem; border: 1px solid #4b5563; border-left: 4px solid #94a3b8; border-radius: 0.5rem; background: #1f2937; opacity: 0.8;">
-                <h4 style="margin: 0 0 0.35rem 0; color: #cbd5e1;">${announcement.title || 'Untitled announcement'}</h4>
-                <p style="color: #9ca3af; margin: 0 0 0.5rem 0; font-size: 0.8rem;">Archived · Posted on ${formatAnnouncementDate(announcement.createdAt)}</p>
-                <p style="color: #d1d5db; margin: 0; white-space: pre-wrap;">${announcement.content || ''}</p>
+              <div class="announcement-item announcement-item-archived">
+                <h4 class="announcement-title">${announcement.title || 'Untitled announcement'}</h4>
+                <p class="announcement-meta">Archived · Posted on ${formatAnnouncementDate(announcement.createdAt)}</p>
+                <p class="announcement-content">${announcement.content || ''}</p>
               </div>
             `).join('')}
           </div>
@@ -5336,6 +5336,21 @@ function loadAnnouncements() {
     console.error('Announcements onSnapshot error:', error);
   });
 }
+
+window.toggleArchivedAnnouncements = function() {
+  archivedAnnouncementsCollapsed = !archivedAnnouncementsCollapsed;
+  const archiveContent = document.getElementById('archivedAnnouncementsContent');
+  const archiveButtons = document.querySelectorAll('button[onclick="toggleArchivedAnnouncements()"]');
+
+  if (archiveContent) {
+    archiveContent.style.display = archivedAnnouncementsCollapsed ? 'none' : 'block';
+  }
+  archiveButtons.forEach(button => {
+    const count = button.textContent.match(/\((\d+)\)/)?.[1] || '0';
+    button.textContent = `${archivedAnnouncementsCollapsed ? 'Show' : 'Hide'} (${count})`;
+  });
+  localStorage.setItem('archivedAnnouncementsCollapsed', archivedAnnouncementsCollapsed ? 'true' : 'false');
+};
 
 function loadResources() {
   const container = document.getElementById("resourcesList");
